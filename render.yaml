@@ -1,0 +1,31 @@
+# Render blueprint for the LocalVault relay.
+# The free tier is enough for the permanent grant: all tokens/client ids are
+# HMAC-signed and self-contained (key derived from GOOGLE_CLIENT_SECRET, or
+# set RELAY_SECRET), so the ephemeral disk being wiped on spin-down/redeploy
+# does NOT break the phone link or the chat connector. The sqlite DB is only
+# a revocation registry. Free-tier caveats: sleeps after 15 min without
+# traffic (the phone's polling normally keeps it awake; 750 free hours/month
+# covers roughly one always-on service), first request after sleep ~1 min.
+# A paid persistent disk (below, commented out) is optional, not required.
+services:
+  - type: web
+    name: localvault-relay
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      # Public https origin of this service, no trailing slash,
+      # e.g. https://localvault-relay.onrender.com
+      - key: BASE_URL
+        sync: false
+      # - key: DB_PATH
+      #   value: /data/relay.db
+    # disk:
+    #   name: localvault-data
+    #   mountPath: /data
+    #   sizeGB: 1
